@@ -1,0 +1,238 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Dark mode is driven by a `.dark` class on <html> (next-themes, class strategy) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens: semantic names mapped to runtime CSS vars so they flip per mode ── */
+@theme inline {
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-surface3: var(--c-surface3);
+  --color-ink: var(--c-ink);
+  --color-ink2: var(--c-ink2);
+  --color-soft: var(--c-soft);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-line: var(--c-line);
+  --color-line2: var(--c-line2);
+  --color-brand: var(--c-brand);
+  --color-brand-strong: var(--c-brand-strong);
+  --color-brand-tint: var(--c-brand-tint);
+  --color-brand-tint2: var(--c-brand-tint2);
+  --color-brand-line: var(--c-brand-line);
+  --color-accent: var(--c-accent);
+  --color-abyss: var(--c-abyss);
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ── Light mode (Luna on paper-white) ── */
+:root {
+  color-scheme: light;
+  --c-surface: #ffffff;
+  --c-surface2: #eef8fa;
+  --c-surface3: #e1f1f4;
+  --c-ink: #011c40;
+  --c-ink2: #023859;
+  --c-soft: #1d4e6b;
+  --c-muted: #46687c;
+  --c-faint: #6f8a9a;
+  --c-line: #cfe6ec;
+  --c-line2: #e4f1f4;
+  --c-brand: #26658c;
+  --c-brand-strong: #184d72;
+  --c-brand-tint: #e4f6f9;
+  --c-brand-tint2: #c9edf3;
+  --c-brand-line: #9ed5df;
+  --c-accent: #185f86;
+  --c-abyss: #011c40;
+}
+
+/* ── Dark mode (Luna in deep water) ── */
+.dark {
+  color-scheme: dark;
+  --c-surface: #023859;
+  --c-surface2: #062c49;
+  --c-surface3: #0a3556;
+  --c-ink: #ecfaff;
+  --c-ink2: #cdeef6;
+  --c-soft: #a6d2e1;
+  --c-muted: #7fa6bb;
+  --c-faint: #5d8298;
+  --c-line: #13466b;
+  --c-line2: #0e3a5c;
+  --c-brand: #54acbf;
+  --c-brand-strong: #7fd0de;
+  --c-brand-tint: rgba(84, 172, 191, 0.12);
+  --c-brand-tint2: rgba(84, 172, 191, 0.2);
+  --c-brand-line: rgba(127, 208, 222, 0.32);
+  --c-accent: #a7ebf2;
+  --c-abyss: #00122b;
+
+  /* Status hues, re-tuned so pastel badges read on navy */
+  --color-emerald-50: rgba(16, 185, 129, 0.14);
+  --color-emerald-100: rgba(16, 185, 129, 0.22);
+  --color-emerald-200: rgba(16, 185, 129, 0.34);
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-rose-50: rgba(244, 63, 94, 0.14);
+  --color-rose-100: rgba(244, 63, 94, 0.22);
+  --color-rose-600: #fb7185;
+  --color-rose-700: #fda4af;
+  --color-amber-50: rgba(245, 158, 11, 0.14);
+  --color-amber-100: rgba(245, 158, 11, 0.22);
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-sky-50: rgba(56, 189, 248, 0.14);
+  --color-sky-100: rgba(56, 189, 248, 0.22);
+  --color-sky-700: #7dd3fc;
+  --color-violet-50: rgba(139, 92, 246, 0.16);
+  --color-violet-100: rgba(139, 92, 246, 0.24);
+  --color-violet-700: #c4b5fd;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--c-surface);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--c-surface);
+    color: var(--c-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--c-accent) 30%, transparent);
+    color: var(--c-ink);
+  }
+  /* Ambient, layered backdrop — a faint contour grid plus two soft glows, masked at the edges */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 88% -12%, color-mix(in oklab, var(--c-accent) 20%, transparent), transparent 62%),
+      radial-gradient(760px 520px at -12% 108%, color-mix(in oklab, var(--c-brand) 16%, transparent), transparent 62%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    opacity: 0.55;
+    background-image:
+      linear-gradient(var(--c-line2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-line2) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 10%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 10%, transparent 78%);
+  }
+  .dark body::after { opacity: 0.35; }
+}
+
+@layer components {
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Filled brand buttons carry white text in light mode; when the brand token
+     brightens to cyan in dark mode, flip that text to deep ink so it stays legible.
+     Scoped to elements that actually combine the two classes (i.e. buttons/badges),
+     so white text on intentionally-dark bands (which use bg-abyss / fixed hexes) is untouched. */
+  .dark .bg-brand.text-white { color: var(--c-abyss) !important; }
+
+  /* ECG line glow */
+  .ecg-path {
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--c-accent) 70%, transparent));
+  }
+
+  /* Marquee */
+  .marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+}
+
+@layer utilities {
+  .float-slow { animation: floaty 6s ease-in-out infinite; }
+  .float-slower { animation: floaty 8.5s ease-in-out infinite; }
+  .pulse-ring { animation: pulseRing 2.4s ease-out infinite; }
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes pulseRing {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.8); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.live-dot { animation: blink 1.4s ease-in-out infinite; }
+
+/* Leaflet: dark-mode tiles via filter (no API key, no JS swap) + themed chrome */
+.dark .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.8);
+}
+.dark .leaflet-container { background: #062c49; }
+.dark .leaflet-control-zoom a {
+  background: #023859;
+  color: #a7ebf2;
+  border-color: #13466b;
+}
+.dark .leaflet-control-zoom a:hover { background: #06395f; }
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #023859;
+  color: #ecfaff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.leaflet-popup-content-wrapper { border-radius: 14px !important; }
+.leaflet-popup-content { margin: 12px 14px !important; line-height: 1.5 !important; }
+.custom-marker { background: transparent !important; border: none !important; }
+
+/* Slim scrollbars for side panels */
+.overflow-y-auto::-webkit-scrollbar { width: 6px; height: 6px; }
+.overflow-y-auto::-webkit-scrollbar-track { background: transparent; }
+.overflow-y-auto::-webkit-scrollbar-thumb { background: var(--c-line); border-radius: 3px; }
+.overflow-y-auto::-webkit-scrollbar-thumb:hover { background: var(--c-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .float-slow, .float-slower, .marquee-track, .live-dot, .pulse-ring, .ecg-path { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
